@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hiya 💜</title>
+
+<style>
+
+body{
+ margin:0;
+ font-family: Georgia, "Times New Roman", serif;
+ background:black;
+ color:white;
+ text-align:center;
+ overflow-x:hidden;
+ overflow-y:auto;
+}
+
+/* screens */
+
+.screen{
+ display:none;
+ min-height:100vh;
+ padding:40px 20px 120px;
+ box-sizing:border-box;
+}
+
+.show{ display:block; }
+
+/* buttons */
+
+button{
+ padding:16px 22px;
+ font-size:20px;
+ border:none;
+ border-radius:14px;
+ margin:12px;
+ cursor:pointer;
+ width: min(90%, 320px);
+}
+
+.yes{ background:#ff4da6; color:white; }
+.no{ background:#3399ff; color:white; }
+.continue{ background:#b266ff; color:white; }
+
+/* hearts */
+
+.heart{
+ position:fixed;
+ top:-10px;
+ font-size:18px;
+ color:#b266ff;
+ animation:fall linear forwards;
+ pointer-events:none;
+}
+
+@keyframes fall{
+ to{ transform:translateY(110vh); opacity:.4; }
+}
+
+/* captcha */
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:12px;
+ max-width:360px;
+ width:95%;
+ margin:20px auto;
+}
+
+.grid img{
+ width:100%;
+ border-radius:10px;
+ border:4px solid transparent;
+ cursor:pointer;
+}
+
+.grid img.selected{
+ border-color:#ff4da6;
+}
+
+/* popup */
+
+.popup{
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.75);
+ display:none;
+ align-items:center;
+ justify-content:center;
+ z-index:1000;
+}
+
+.popupbox{
+ background:#111;
+ padding:25px;
+ border-radius:14px;
+ max-width:320px;
+}
+
+/* confetti */
+
+.confetti{
+ position:fixed;
+ width:8px;
+ height:12px;
+ top:-20px;
+ animation:confettiFall 3s linear forwards;
+ pointer-events:none;
+ z-index:2000;
+}
+
+@keyframes confettiFall{
+ to{ transform:translateY(110vh) rotate(720deg); }
+}
+
+.photo{
+ width:90%;
+ max-width:300px;
+ height:auto;
+ border-radius:16px;
+ margin-top:20px;
+}
+
+/* mobile responsive headings */
+h2{ font-size: clamp(22px, 6vw, 34px); }
+h3{ font-size: clamp(18px, 5vw, 26px); }
+
+</style>
+</head>
+
+<body>
+
+<!-- floating hearts -->
+<script>
+setInterval(()=>{
+ let h=document.createElement("div");
+ h.className="heart";
+ h.innerHTML="💜";
+ h.style.left=Math.random()*100+"vw";
+ h.style.animationDuration=(3+Math.random()*3)+"s";
+ document.body.appendChild(h);
+ setTimeout(()=>h.remove(),6000);
+},400);
+</script>
+
+<!-- SCREEN 1 -->
+
+<div id="s1" class="screen show">
+<h2>
+Hi there superstar😉✨<br>
+Teresa has a very important question ask you
+</h2>
+<button class="continue" onclick="go('s2')">Continue</button>
+</div>
+
+<!-- SCREEN 2 QUESTION -->
+
+<div id="s2" class="screen">
+<h2>Will you be my Valentine? 🥰💞💝</h2>
+<button id="yesMain" class="yes">Yes 💖</button>
+<button class="no" onclick="go('s3')">No 😌</button>
+</div>
+
+<!-- SCREEN 3 FINE PAGE -->
+
+<div id="s3" class="screen">
+<h2>BOOOO<br>Mmkayy your loss loser 🙄💅🥱</h2>
+
+<!-- replace with your image -->
+<img src="nails.jpg" class="photo">
+
+<br>
+<button onclick="go('s2')">Back</button>
+</div>
+
+<!-- SCREEN 4 CAPTCHA -->
+
+<div id="s4" class="screen">
+<h3>select all the cuties to continue</h3>
+
+<div class="grid" id="captchaGrid"></div>
+
+<button onclick="checkCaptcha()">Confirm</button>
+</div>
+
+<!-- SCREEN 5 TRICKY YES -->
+
+<div id="s5" class="screen">
+<h2>Are you absolutely sure? 😏</h2>
+<button id="trickyYes" class="yes">YES 😏</button>
+</div>
+
+<!-- SCREEN 6 CELEBRATION -->
+
+<div id="s6" class="screen">
+<h2>
+Okayyyy if you insist 🥳🥰✨🎉🎊🎀🌟💃🪩<br>
+Good choice, would you like to go with me on an all expenses paid date to see John Mayer?
+</h2>
+
+<!-- replace with your couple image -->
+<img src="couple.jpg" class="photo">
+</div>
+
+<!-- POPUPS -->
+
+<div id="wrongPopup" class="popup">
+<div class="popupbox">
+That didn’t seem right 😏<br><br>
+<button onclick="closePop()">Try again</button>
+</div>
+</div>
+
+<div id="sikePopup" class="popup">
+<div class="popupbox">
+SIKE🤣<br><br>
+<button onclick="openDebug()">Debug</button>
+<button onclick="go('s3'); closePop()">Give up</button>
+</div>
+</div>
+
+<div id="debugPopup" class="popup">
+<div class="popupbox">
+your device is currently unable to handle all this fabulousness<br><br>
+<button onclick="go('s3'); closePop()">Fine, Give up</button>
+<button onclick="startTricky()">No, keep trying</button>
+</div>
+</div>
+
+<div id="finalPopup" class="popup">
+<div class="popupbox">
+Wow you must REALLY want this then<br><br>
+<button onclick="go('s6'); launchConfetti(); closePop()">Yes I'm literally dying to be your Valentine</button>
+<button onclick="go('s2'); closePop()">No</button>
+</div>
+</div>
+
+<script>
+
+/* navigation */
+
+function go(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ window.scrollTo(0,0);
+}
+
+/* captcha build */
+
+const images=[
+ {src:"you1.jpg",type:"you"},
+ {src:"you2.jpg",type:"you"},
+ {src:"you3.jpg",type:"you"},
+ {src:"celeb1.jpg",type:"bad"},
+ {src:"celeb2.jpg",type:"bad"},
+ {src:"celeb3.jpg",type:"bad"}
+];
+
+const grid=document.getElementById("captchaGrid");
+
+images.sort(()=>Math.random()-0.5).forEach(d=>{
+ let img=document.createElement("img");
+ img.src=d.src;
+ img.dataset.type=d.type;
+ img.onclick=()=>img.classList.toggle("selected");
+ grid.appendChild(img);
+});
+
+/* captcha logic */
+
+function checkCaptcha(){
+ let sel=[...document.querySelectorAll("#captchaGrid img.selected")];
+
+ if(sel.length===0){ show("wrongPopup"); return; }
+
+ if(sel.some(x=>x.dataset.type==="bad")){
+   show("wrongPopup");
+   return;
+ }
+
+ if(sel.filter(x=>x.dataset.type==="you").length===3){
+   show("sikePopup");
+ } else {
+   show("wrongPopup");
+ }
+}
+
+/* popups */
+
+function show(id){ document.getElementById(id).style.display="flex"; }
+function closePop(){
+ document.querySelectorAll(".popup").forEach(p=>p.style.display="none");
+}
+
+function openDebug(){
+ closePop();
+ show("debugPopup");
+}
+
+/* yes main button */
+
+document.getElementById("yesMain").onclick=()=>{
+ go('s4');
+};
+
+/* tricky yes */
+
+let dodgeCount=0;
+
+function startTricky(){
+ closePop();
+ go('s5');
+}
+
+const tricky=document.getElementById("trickyYes");
+
+tricky.addEventListener("click",()=>{
+ dodgeCount++;
+ tricky.style.position="absolute";
+ tricky.style.left=Math.random()*80+"vw";
+ tricky.style.top=Math.random()*70+"vh";
+ tricky.style.transform=`scale(${1-dodgeCount*.2})`;
+
+ if(dodgeCount>=3){
+   show("finalPopup");
+ }
+});
+
+/* confetti */
+
+function launchConfetti(){
+ const colors=["#ff4da6","#b266ff","#ffffff"];
+ for(let i=0;i<120;i++){
+   let c=document.createElement("div");
+   c.className="confetti";
+   c.style.left=Math.random()*100+"vw";
+   c.style.background=colors[Math.floor(Math.random()*colors.length)];
+   c.style.transform=`rotate(${Math.random()*360}deg)`;
+   document.body.appendChild(c);
+   setTimeout(()=>c.remove(),3000);
+ }
+}
+
+</script>
+
+</body>
+</html>
